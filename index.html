@@ -93,6 +93,7 @@ async function showCollection(id,name){const r=await fetch(`https://api.themovie
 showBrackets();
  let urdu={'Band Karo':'Close','Wapas Brackets':'Back','Click karo, saare parts dekho':'Click to see all parts','Abhi Dekho':'Watch Now','Trailer Dekho':'Watch Trailer','Trailer nahi mila':'Trailer not available','Dekho':'Watch'};
 setInterval(()=>{let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){for(let k in urdu){if(n.nodeValue.includes(k))n.nodeValue=n.nodeValue.replaceAll(k,urdu[k])}}},500);
+let d=document.createElement('div');d.innerHTML=`<button onclick="document.getElementById('menu').style.display=document.getElementById('menu').style.display=='block'?'none':'block'" style="position:fixed;top:15px;right:15px;z-index:99;font-size:22px;padding:5px 15px">⋮</button><div id="menu" style="display:none;position:fixed;top:60px;right:15px;z-index:99;background:#1f2937;padding:15px;border-radius:12px;width:200px"><button style="width:100%;margin:5px 0" onclick="location.reload()">🏠 Home</button><button style="width:100%;margin:5px 0" onclick="cat('trending','🔥 Trending This Week')">🔥 Trending</button><button style="width:100%;margin:5px 0" onclick="showBrackets()">🎬 Part Wise Brackets</button><button style="width:100%;margin:5px 0" onclick="document.body.style.background=document.body.style.background=='white'?'':'white'">🌙 Dark / Light</button><button style="width:100%;margin:5px 0" onclick="alert('JarvisFlix Settings')">⚙️ Settings</button></div>`;document.body.appendChild(d);
 </script>
 </body>
 </html>
