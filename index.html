@@ -6,13 +6,16 @@
 <title>JarvisFlix</title>
 <style>
 body{background:#0b0f19;color:#fff;font-family:Arial;margin:0}
-header{padding:15px 25px;display:flex;justify-content:space-between;align-items:center;background:#000}
+header{padding:15px 25px;display:flex;justify-content:space-between;align-items:center;background:#000;flex-wrap:wrap;gap:12px}
 h1{color:#e50914;margin:0}
 input{padding:12px;border-radius:8px;border:0;width:280px;font-size:15px}
 #hero{height:65vh;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:35px;box-sizing:border-box}
 #hero div{background:linear-gradient(transparent,rgba(0,0,0,.85));padding:20px;border-radius:12px;max-width:650px}
 #hero h2{font-size:42px;margin:0 0 10px}
 main{padding:20px 25px}
+.cats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.cats button{background:#1f2937}
+.cats button:hover{background:#e50914}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
 .card{background:#161d2e;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
 .card:hover{transform:scale(1.05)}
@@ -21,13 +24,25 @@ main{padding:20px 25px}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);padding:20px;overflow:auto;z-index:9}
 #box{max-width:800px;margin:auto;background:#161d2e;padding:20px;border-radius:15px}
 iframe{width:100%;aspect-ratio:16/9;border:0}
-button{background:#e50914;color:#fff;border:0;padding:11px 22px;border-radius:8px;cursor:pointer;font-weight:bold}
+button{background:#e50914;color:#fff;border:0;padding:11px 20px;border-radius:20px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
 <header><h1>JarvisFlix</h1><input id="s" placeholder="Movie search karo..."></header>
 <section id="hero"></section>
-<main><h2>🔥 Trending This Week</h2><div class="grid" id="g"></div></main>
+<main>
+<div class="cats">
+<button onclick="cat('trending','🔥 Trending This Week')">🔥 Trending</button>
+<button onclick="cat(28,'💥 Action Movies')">💥 Action</button>
+<button onclick="cat(35,'😂 Comedy Movies')">😂 Comedy</button>
+<button onclick="cat(27,'👻 Horror Movies')">👻 Horror</button>
+<button onclick="cat(10749,'❤️ Romance Movies')">❤️ Romance</button>
+<button onclick="cat(878,'🚀 Sci-Fi Movies')">🚀 Sci-Fi</button>
+<button onclick="cat(16,'🎨 Animation Movies')">🎨 Animation</button>
+</div>
+<h2 id="heading">🔥 Trending This Week</h2>
+<div class="grid" id="g"></div>
+</main>
 <div id="modal"><div id="box">
 <button onclick="closeM()">✕ Band Karo</button>
 <h2 id="t"></h2><div id="v"></div><p id="d"></p>
@@ -36,11 +51,17 @@ button{background:#e50914;color:#fff;border:0;padding:11px 22px;border-radius:8p
 const API_KEY="6cff00bf4ad852b9baf1bae9851bddf8";
 async function load(url){
  const r=await fetch(url); const data=await r.json();
- const list=data.results.filter(m=>m.poster_path);
+ const list=data.results.filter(m=>m.poster_path&&m.backdrop_path);
  const h=list[0];
  document.getElementById('hero').style.backgroundImage=`url(https://image.tmdb.org/t/p/original${h.backdrop_path})`;
  document.getElementById('hero').innerHTML=`<div><h2>${h.title}</h2><p>${h.overview.slice(0,180)}...</p><button onclick="openM(${h.id})">▶ Trailer Dekho</button></div>`;
  document.getElementById('g').innerHTML=list.map(m=>`<div class="card" onclick="openM(${m.id})"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)}</p></div>`).join('');
+}
+function cat(id,name){
+ document.getElementById('heading').innerText=name;
+ if(id=='trending') load(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`);
+ else load(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_genres=${id}&sort_by=popularity.desc`);
+ window.scrollTo({top:document.getElementById('heading').offsetTop-20,behavior:'smooth'});
 }
 async function openM(id){
  const r=await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API_KEY}&append_to_response=videos`);
@@ -55,7 +76,7 @@ function closeM(){document.getElementById('modal').style.display="none";document
 load(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`);
 document.getElementById('s').oninput=e=>{
  const q=e.target.value.trim();
- if(q.length>2) load(`https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);
+ if(q.length>2){document.getElementById('heading').innerText="🔍 Search Results";load(`https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);}
 };
 </script>
 </body>
