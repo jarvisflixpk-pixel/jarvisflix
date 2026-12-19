@@ -3,27 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JarvisFlix - Trending Movies</title>
+<title>JarvisFlix</title>
 <style>
 body{background:#0b0f19;color:#fff;font-family:Arial;margin:0;padding:20px}
 h1{color:#e50914;text-align:center}
-input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:15px 0}
+input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:15px 0;box-sizing:border-box}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px}
-.card{background:#161d2e;border-radius:12px;overflow:hidden}
+.card{background:#161d2e;border-radius:12px;overflow:hidden;cursor:pointer}
 .card img{width:100%;display:block}
 .card p{padding:10px;margin:0;font-size:14px}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);padding:20px;overflow:auto}
+#box{max-width:800px;margin:auto;background:#161d2e;padding:20px;border-radius:15px}
+iframe{width:100%;aspect-ratio:16/9;border:0}
+button{background:#e50914;color:#fff;border:0;padding:10px 20px;border-radius:8px;cursor:pointer}
 </style>
 </head>
 <body>
 <h1>JarvisFlix</h1>
 <input id="s" placeholder="Movie search karo...">
 <div class="grid" id="g"></div>
+<div id="modal"><div id="box">
+<button onclick="closeM()">✕ Band Karo</button>
+<h2 id="t"></h2><div id="v"></div><p id="d"></p>
+</div></div>
 <script>
 const API_KEY="6cff00bf4ad852b9baf1bae9851bddf8";
 async function load(url){
- const r=await fetch(url); const d=await r.json();
- document.getElementById('g').innerHTML=d.results.filter(m=>m.poster_path).map(m=>`<div class="card"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)}</p></div>`).join('');
+ const r=await fetch(url); const data=await r.json();
+ document.getElementById('g').innerHTML=data.results.filter(m=>m.poster_path).map(m=>`<div class="card" onclick="openM(${m.id})"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)}</p></div>`).join('');
 }
+async function openM(id){
+ const r=await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API_KEY}&append_to_response=videos`);
+ const m=await r.json();
+ document.getElementById('t').innerText=m.title;
+ document.getElementById('d').innerText=m.overview;
+ const tr=m.videos.results.find(x=>x.type=="Trailer"&&x.site=="YouTube");
+ document.getElementById('v').innerHTML=tr?`<iframe src="https://www.youtube.com/embed/${tr.key}" allowfullscreen></iframe>`:"Trailer nahi mila";
+ document.getElementById('modal').style.display="block";
+}
+function closeM(){document.getElementById('modal').style.display="none";document.getElementById('v').innerHTML="";}
 load(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`);
 document.getElementById('s').oninput=e=>{
  const q=e.target.value.trim();
