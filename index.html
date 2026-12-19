@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JarvisFlix - Trending Movies</title>
+<style>
+body{background:#0b0f19;color:#fff;font-family:Arial;margin:0;padding:20px}
+h1{color:#e50914;text-align:center}
+input{width:100%;padding:14px;border-radius:10px;border:0;font-size:16px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px}
+.card{background:#161d2e;border-radius:12px;overflow:hidden}
+.card img{width:100%;display:block}
+.card p{padding:10px;margin:0;font-size:14px}
+</style>
+</head>
+<body>
+<h1>JarvisFlix</h1>
+<input id="s" placeholder="Movie search karo...">
+<div class="grid" id="g"></div>
+<script>
+const API_KEY="6cff00bf4ad852b9baf1bae9851bddf8";
+async function load(url){
+ const r=await fetch(url); const d=await r.json();
+ document.getElementById('g').innerHTML=d.results.filter(m=>m.poster_path).map(m=>`<div class="card"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)}</p></div>`).join('');
+}
+load(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`);
+document.getElementById('s').oninput=e=>{
+ const q=e.target.value.trim();
+ if(q.length>2) load(`https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);
+};
+</script>
+</body>
+</html>
