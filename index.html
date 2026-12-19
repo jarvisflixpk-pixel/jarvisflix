@@ -43,6 +43,10 @@ button{background:#e50914;color:#fff;border:0;padding:11px 20px;border-radius:20
 </div>
 <h2 id="heading">🔥 Trending This Week</h2>
 <div class="grid" id="g"></div>
+ <h2>🔥 Popular Movies</h2><div class="grid" id="popular"></div>
+<h2>⭐ Top Rated Movies</h2><div class="grid" id="toprated"></div>
+<h2>🆕 Upcoming Movies</h2><div class="grid" id="upcoming"></div>
+<h2>🎬 Part Wise Movies</h2><div class="grid" id="partwise"></div>
 </main>
 <div id="modal"><div id="box">
 <button onclick="closeM()">✕ Band Karo</button>
@@ -79,6 +83,12 @@ document.getElementById('s').oninput=e=>{
  const q=e.target.value.trim();
  if(q.length>2){document.getElementById('heading').innerText="🔍 Search Results";load(`https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(q)}`);}
 };
+ async function sec(id,url){const r=await fetch(url);const d=await r.json();document.getElementById(id).innerHTML=d.results.filter(m=>m.poster_path).slice(0,18).map(m=>`<div class="card" onclick="openM(${m.id})"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)} | ${(m.release_date||'').slice(0,4)}</p></div>`).join('')}
+sec('popular',`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}`);
+sec('toprated',`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}`);
+sec('upcoming',`https://api.themoviedb.org/3/movie/upcoming?api_key=${API_KEY}`);
+async function parts(){let all=[];for(let id of [404609,9485,86311,1241,645,10]){let r=await fetch(`https://api.themoviedb.org/3/collection/${id}?api_key=${API_KEY}`);let d=await r.json();all=all.concat(d.parts.sort((a,b)=>(a.release_date||'').localeCompare(b.release_date||'')))}document.getElementById('partwise').innerHTML=all.filter(m=>m.poster_path).map(m=>`<div class="card" onclick="openM(${m.id})"><img src="https://image.tmdb.org/t/p/w500${m.poster_path}"><p><b>${m.title}</b><br>⭐ ${m.vote_average.toFixed(1)} | ${(m.release_date||'').slice(0,4)}</p></div>`).join('')}
+parts();
 </script>
 </body>
 </html>
