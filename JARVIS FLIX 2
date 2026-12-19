@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JarvisFlix</title>
+<style>
+body{background:linear-gradient(#2b0000,#000);color:white;font-family:Arial;margin:0;padding:20px}
+button{background:#222;color:white;border:1px solid #e50914;padding:12px 20px;border-radius:25px}
+.red{background:#e50914;border:none}
+img{width:100%;border-radius:20px;border:2px solid #e50914}
+h2{color:#ff2e2e}
+select{background:#222;color:white;padding:10px;border-radius:10px}
+video{width:100%;border-radius:15px;background:black}
+</style>
+</head>
+<body>
+<button class="red">⬅️ Back</button>
+<br><br>
+<img src="https://image.tmdb.org/t/p/w780/POSTER.jpg">
+<h2>Movie Name</h2>
+<p>⭐ 7.5 &nbsp; 📅 2026 &nbsp; 🎬 Hindi</p>
+<p>Movie ki kahani yahan aayegi...</p>
+<video controls src="VIDEO_LINK_YAHAN"></video>
+<br><br>
+<button class="red">▶️ Play</button>
+<button>⬇️ Download</button>
+<button>❤️ Favourite</button>
+<br><br>
+Quality:
+<select>
+<option>360p</option>
+<option>480p</option>
+<option selected>720p</option>
+<option>1080p</option>
+</select>
+<button>💬 Subtitles</button>
+</body>
+</html>
